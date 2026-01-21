@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Skin Disease Detection</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Heroicons -->
+    <script src="https://unpkg.com/heroicons@2.1.1/dist/heroicons.min.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-slate-100 to-slate-200 min-h-screen flex items-center justify-center p-6">
+
+<div class="max-w-5xl w-full bg-white shadow-2xl rounded-2xl p-8">
+
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-slate-800 flex justify-center items-center gap-2">
+            🧬 Skin Disease Detection System
+        </h1>
+        <p class="text-slate-500 mt-2">
+            CNN-based classification with Grad-CAM explainability
+        </p>
+    </div>
+
+    <!-- Upload Form -->
+    <form method="POST" enctype="multipart/form-data" class="flex flex-col items-center gap-4">
+
+    <label id="upload-box"
+           class="w-full border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer hover:bg-slate-50 transition">
+
+        <input type="file" name="image" id="imageInput" class="hidden" required>
+
+        <p id="upload-text" class="text-slate-600">
+            📤 Click to upload a dermoscopic image
+        </p>
+
+        <img id="preview" class="hidden mt-4 mx-auto max-h-48 rounded-lg shadow">
+    </label>
+
+    <button class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg shadow">
+        Analyze Image
+    </button>
+</form>
+
+
+    {% if prediction %}
+    <!-- Results -->
+    <div class="mt-10">
+
+        <h2 class="text-2xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            🔍 Prediction Result
+        </h2>
+
+        <!-- Images -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+             <div>
+        <h3 class="font-medium text-slate-700 mb-2">Uploaded Image</h3>
+        <img src="{{ uploaded_image }}"
+             class="rounded-xl border shadow w-full h-[350px] object-contain">
+    </div>
+
+    <div>
+        <h3 class="font-medium text-slate-700 mb-2">Grad-CAM Visualization</h3>
+        <img src="{{ gradcam }}"
+             class="rounded-xl border shadow w-full h-[350px] object-contain">
+    </div>
+        </div>
+
+        <!-- Prediction Info -->
+        <div class="bg-slate-50 rounded-xl p-6 shadow-inner">
+
+            <p class="text-lg">
+                <strong>Disease:</strong>
+                <span class="text-blue-600 font-semibold">{{ prediction }}</span>
+            </p>
+
+            <!-- Confidence Bar -->
+            <div class="mt-4">
+                <p class="text-sm text-slate-600 mb-1">Confidence: {{ confidence }}%</p>
+                <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden">
+                    <div class="bg-green-500 h-4 rounded-full"
+                         style="width: {{ confidence }}%;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Description -->
+            <div class="mt-5 text-slate-700 text-sm leading-relaxed">
+                {% if prediction == "Melanoma" %}
+                Melanoma is a serious form of skin cancer that develops in pigment-producing cells.
+                Early detection is crucial as it can spread rapidly to other organs if untreated.
+                {% elif prediction == "Nevus" %}
+                A nevus is a common benign skin lesion formed by clusters of melanocytes.
+                Most nevi are harmless and do not require treatment.
+                {% elif prediction == "Basal Cell Carcinoma" %}
+                Basal Cell Carcinoma is the most common type of skin cancer.
+                It grows slowly and is usually caused by long-term sun exposure.
+                {% elif prediction == "Actinic Keratosis" %}
+                Actinic Keratosis is a precancerous skin condition caused by UV damage.
+                It may progress into squamous cell carcinoma if left untreated.
+                {% else %}
+                This lesion appears benign and is not typically associated with cancer.
+                Regular monitoring is still recommended.
+                {% endif %}
+            </div>
+
+        </div>
+
+        <p class="mt-4 text-xs text-slate-500">
+            🔴 Red regions in Grad-CAM highlight areas that most influenced the model’s decision.
+        </p>
+    </div>
+    {% endif %}
+
+    <!-- Disclaimer -->
+    <p class="mt-8 text-center text-xs text-slate-400">
+        ⚠️ For educational and research purposes only. Not a medical diagnosis.
+    </p>
+
+</div>
+<script>
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const text = document.getElementById("upload-text");
+
+input.addEventListener("change", () => {
+    const file = input.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            preview.classList.remove("hidden");
+            text.innerText = file.name;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+
+</body>
+</html>
